@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BudgetFlow — Трекер особистих фінансів та бюджету</title>
+  <meta name="description" content="BudgetFlow — сучасний трекер особистих фінансів та місячного бюджету з аналітикою витрат, лімітами категорій, інтерактивними графіками та локальним збереженням даних.">
+  <meta name="theme-color" content="#fbfaf7">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b7454'/%3E%3Cpath d='M8 21.5 13.5 16l3.8 3.8L24 12' fill='none' stroke='%23fbfaf7' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M19.5 12H24v4.5' fill='none' stroke='%23fbfaf7' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 17l6-6 4 4 8-8"/>
+            <path d="M17 7h4v4"/>
+          </svg>
+        </div>
+        <div class="brand-titles">
+          <h1>BudgetFlow</h1>
+          <p class="brand-subtitle">Персональна фінансова книга та контроль бюджету</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="month-navigator" role="group" aria-label="Вибір звітного місяця">
+          <button type="button" id="prev-month-btn" class="month-step-btn" title="Попередній місяць" aria-label="Попередній місяць">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m15 18-6-6 6-6"/>
+            </svg>
+          </button>
+          <label for="filter-month" class="sr-only">Звітний місяць</label>
+          <input type="month" id="filter-month" class="month-input" aria-label="Звітний місяць">
+          <button type="button" id="next-month-btn" class="month-step-btn" title="Наступний місяць" aria-label="Наступний місяць">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m9 18 6-6-6-6"/>
+            </svg>
+          </button>
+        </div>
+
+        <label for="currency-select" class="sr-only">Валюта відображення</label>
+        <select id="currency-select" class="control-select" aria-label="Валюта відображення">
+          <option value="UAH">₴ UAH</option>
+          <option value="USD">$ USD</option>
+          <option value="EUR">€ EUR</option>
+        </select>
+
+        <button type="button" id="load-demo-btn" class="btn btn-accent-soft">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>Завантажити демо-дані</span>
+        </button>
+
+        <button type="button" id="theme-toggle-btn" class="btn-icon" title="Перемкнути тему" aria-label="Перемкнути світлу або темну тему">
+          <svg id="theme-icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+          <svg id="theme-icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2m-7.07-14.93 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content container">
+    <!-- 1. Summary Metrics Strip -->
+    <section id="summary-section" class="metrics-strip" aria-label="Ключові фінансові показники">
+      <div class="metric-cell">
+        <div class="metric-header">
+          <span class="metric-label">Поточний баланс</span>
+          <span class="metric-indicator indicator-balance" aria-hidden="true"></span>
+        </div>
+        <p id="metric-balance" class="metric-value">₴0.00</p>
+        <p id="metric-balance-sub" class="metric-footnote">Загальний залишок за всіма записами</p>
+      </div>
+
+      <div class="metric-cell">
+        <div class="metric-header">
+          <span class="metric-label">Доходи за місяць</span>
+          <span class="metric-indicator indicator-income" aria-hidden="true"></span>
+        </div>
+        <p id="metric-income" class="metric-value is-positive">₴0.00</p>
+        <p id="metric-income-sub" class="metric-footnote">0 надходжень у вибраному місяці</p>
+      </div>
+
+      <div class="metric-cell">
+        <div class="metric-header">
+          <span class="metric-label">Витрати за місяць</span>
+          <span class="metric-indicator indicator-expense" aria-hidden="true"></span>
+        </div>
+        <p id="metric-expense" class="metric-value">₴0.00</p>
+        <p id="metric-expense-sub" class="metric-footnote">0 витрат у вибраному місяці</p>
+      </div>
+
+      <div class="metric-cell">
+        <div class="metric-header">
+          <span class="metric-label">Норма заощаджень</span>
+          <span class="metric-indicator indicator-savings" aria-hidden="true"></span>
+        </div>
+        <p id="metric-savings" class="metric-value">0.0%</p>
+        <p id="metric-savings-sub" class="metric-footnote">Частка збереженого доходу за місяць</p>
+      </div>
+    </section>
+
+    <!-- 2. Interactive SVG Analytics -->
+    <section id="analytics-section" class="analytics-grid" aria-label="Аналітика та графіки">
+      <!-- Donut Chart: Expense Breakdown -->
+      <div class="ledger-panel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <h2>Структура витрат</h2>
+            <p id="donut-month-label" class="panel-subtitle">Розподіл за категоріями у вибраному місяці</p>
+          </div>
+        </div>
+
+        <div class="donut-layout">
+          <div class="donut-stage">
+            <svg id="donut-svg" class="donut-svg" viewBox="0 0 210 210" role="img" aria-label="Кільцева діаграма витрат за категоріями"></svg>
+            <div class="donut-center-readout">
+              <span id="donut-center-label" class="chart-center-label">Усього витрат</span>
+              <strong id="donut-center-amount" class="chart-center-amount">₴0</strong>
+              <span id="donut-center-pct" class="chart-center-pct">100%</span>
+            </div>
+          </div>
+
+          <ul id="donut-legend" class="donut-legend" aria-label="Легенда категорій витрат"></ul>
+        </div>
+      </div>
+
+      <!-- Bar Chart: Cashflow Comparison -->
+      <div class="ledger-panel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <h2>Динаміка грошового потоку</h2>
+            <p id="cashflow-subtitle" class="panel-subtitle">Порівняння доходів та витрат за останні 6 місяців</p>
+          </div>
+          <div class="segmented-control" role="group" aria-label="Масштаб графіка грошового потоку">
+            <button type="button" id="chart-mode-6m" class="segment-btn is-active" aria-pressed="true">6 місяців</button>
+            <button type="button" id="chart-mode-daily" class="segment-btn" aria-pressed="false">За днями</button>
+          </div>
+        </div>
+
+        <div class="cashflow-wrapper">
+          <div class="cashflow-legend-bar">
+            <span class="cashflow-key"><span class="key-dot key-dot-income"></span>Доходи</span>
+            <span class="cashflow-key"><span class="key-dot key-dot-expense"></span>Витрати</span>
+          </div>
+
+          <div id="cashflow-svg-container" class="cashflow-svg-container">
+            <svg id="cashflow-svg" class="cashflow-svg" viewBox="0 0 620 220" role="img" aria-label="Стовпчиковий графік доходів та витрат"></svg>
+            <div id="cashflow-tooltip" class="cashflow-tooltip" role="status" aria-live="polite" hidden></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Operations Workspace: Form & Budgets (Left) + Transactions Ledger (Right) -->
+    <div class="workspace-grid">
+      <div class="left-column">
+        <!-- Transaction CRUD Form -->
+        <section id="entry-section" class="ledger-panel" aria-labelledby="form-panel-title">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2 id="form-panel-title">Нова операція</h2>
+              <p class="panel-subtitle">Додайте дохід або витрату до фінансової книги</p>
+            </div>
+          </div>
+
+          <div id="edit-mode-banner" class="edit-banner" hidden>
+            <span>Режим редагування запису</span>
+            <button type="button" id="cancel-edit-btn" class="btn btn-secondary">Скасувати</button>
+          </div>
+
+          <form id="transaction-form" class="transaction-form" novalidate>
+            <input type="hidden" id="editing-tx-id" value="">
+
+            <div class="type-toggle" role="group" aria-label="Тип фінансової операції">
+              <button type="button" id="type-btn-expense" class="type-option is-active" data-type="expense" aria-pressed="true">Витрата</button>
+              <button type="button" id="type-btn-income" class="type-option" data-type="income" aria-pressed="false">Дохід</button>
+            </div>
+
+            <div class="field-group">
+              <label for="tx-title" class="field-label">Назва операції</label>
+              <input type="text" id="tx-title" class="field-input" placeholder="Напр., Продукти в Сільпо або Оплата проєкту" maxlength="90" required>
+            </div>
+
+            <div class="form-row-2">
+              <div class="field-group">
+                <label for="tx-amount" class="field-label">Сума</label>
+                <input type="number" id="tx-amount" class="field-input" placeholder="0.00" min="0.01" step="0.01" required>
+              </div>
+
+              <div class="field-group">
+                <label for="tx-date" class="field-label">Дата</label>
+                <input type="date" id="tx-date" class="field-input" required>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="tx-category" class="field-label">Категорія</label>
+              <select id="tx-category" class="field-select" required></select>
+            </div>
+
+            <div class="field-group">
+              <label for="tx-note" class="field-label">Нотатка (необов'язково)</label>
+              <textarea id="tx-note" class="field-textarea" rows="2" maxlength="180" placeholder="Додаткові деталі, рахунок або коментар..."></textarea>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="submit-tx-btn" class="btn btn-primary">Додати операцію</button>
+              <button type="button" id="reset-form-btn" class="btn btn-secondary">Очистити</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Category Budget Limits -->
+        <section id="budgets-section" class="ledger-panel" aria-labelledby="budgets-panel-title">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2 id="budgets-panel-title">Місячні ліміти бюджету</h2>
+              <p class="panel-subtitle">Контроль витрат за категоріями</p>
+            </div>
+            <button type="button" id="open-budget-modal-btn" class="btn btn-secondary">Налаштувати</button>
+          </div>
+
+          <div id="budget-total-summary" class="budget-summary-strip">
+            <span>Використано лімітів:</span>
+            <strong class="num">₴0 / ₴0</strong>
+          </div>
+
+          <ul id="budget-progress-list" class="budget-list" aria-label="Прогрес використання бюджетних лімітів"></ul>
+        </section>
+      </div>
+
+      <!-- Transactions Ledger & Filters -->
+      <section id="ledger-section" class="ledger-panel" aria-labelledby="ledger-panel-title">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <h2 id="ledger-panel-title">Журнал операцій</h2>
+            <p class="panel-subtitle">Усі записи за вибраними критеріями фільтрації</p>
+          </div>
+        </div>
+
+        <div class="filter-toolbar" role="search" aria-label="Фільтри операцій">
+          <div class="search-box">
+            <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="m21 21-4.3-4.3"/>
+            </svg>
+            <label for="filter-search" class="sr-only">Пошук за назвою або нотаткою</label>
+            <input type="search" id="filter-search" class="field-input search-input" placeholder="Пошук за назвою або нотаткою...">
+          </div>
+
+          <div>
+            <label for="filter-type" class="sr-only">Фільтр за типом</label>
+            <select id="filter-type" class="control-select">
+              <option value="all">Усі типи</option>
+              <option value="income">Лише доходи</option>
+              <option value="expense">Лише витрати</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="filter-category" class="sr-only">Фільтр за категорією</label>
+            <select id="filter-category" class="control-select">
+              <option value="all">Усі категорії</option>
+            </select>
+          </div>
+
+          <button type="button" id="reset-filters-btn" class="btn btn-secondary" title="Скинути пошук і фільтри">Скинути</button>
+        </div>
+
+        <div class="ledger-meta-bar">
+          <span id="ledger-count-label">Знайдено записів: 0</span>
+          <span id="ledger-filtered-net" class="num">Підсумок вибірки: ₴0.00</span>
+        </div>
+
+        <ul id="transactions-list" class="transactions-list" aria-label="Список фінансових операцій"></ul>
+
+        <div id="ledger-empty-state" class="empty-state" hidden>
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="18" height="18" x="3" y="3" rx="2"/>
+            <path d="M7 8h10M7 12h10M7 16h6"/>
+          </svg>
+          <p class="empty-state-title">Записів за цим фільтром ще немає</p>
+          <p class="empty-state-desc">Додайте першу операцію ліворуч або завантажте реалістичний демонстраційний набір українських транзакцій та лімітів.</p>
+          <button type="button" id="empty-load-demo-btn" class="btn btn-primary">Завантажити демо-дані</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- 4. Data Persistence & Portability Bar -->
+    <section id="portability-section" class="data-portability-bar" aria-labelledby="portability-heading">
+      <div class="portability-info">
+        <h2 id="portability-heading">Керування даними та резервні копії</h2>
+        <p>Усі записи автоматично зберігаються локально у вашому браузері (<code>localStorage</code>).</p>
+      </div>
+
+      <div class="portability-actions">
+        <button type="button" id="export-csv-btn" class="btn btn-secondary">Експорт CSV</button>
+        <button type="button" id="export-json-btn" class="btn btn-secondary">Експорт JSON</button>
+        <button type="button" id="import-json-btn" class="btn btn-secondary">Імпорт JSON</button>
+        <input type="file" id="import-json-input" accept=".json,application/json" hidden>
+        <button type="button" id="clear-data-btn" class="btn btn-danger-outline">Очистити дані</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>BudgetFlow &copy; 2026 — Персональний фінансовий облік без хмарної передачі даних.</span>
+      <span class="num">HTML5 &bull; Vanilla CSS &bull; Custom SVG</span>
+    </div>
+  </footer>
+
+  <!-- Modal: Edit Category Budget Limits -->
+  <div id="budget-modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="budget-modal-title" hidden>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 id="budget-modal-title">Місячні ліміти за категоріями витрат</h3>
+        <button type="button" id="close-budget-modal-btn" class="btn-icon" aria-label="Закрити вікно лімітів">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <p class="panel-subtitle">Вкажіть плановий місячний ліміт для кожної категорії витрат (залиште 0 або порожнім, щоб вимкнути ліміт для категорії).</p>
+
+      <form id="budget-limits-form">
+        <div id="budget-inputs-container" class="budget-inputs-grid"></div>
+        <div class="modal-footer" style="margin-top: 1.25rem;">
+          <button type="button" id="cancel-budget-modal-btn" class="btn btn-secondary">Скасувати</button>
+          <button type="submit" id="save-budgets-btn" class="btn btn-primary">Зберегти ліміти</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Clear Data Confirmation -->
+  <div id="confirm-clear-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="clear-modal-title" hidden>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 id="clear-modal-title">Очистити всі фінансові дані?</h3>
+        <button type="button" id="close-clear-modal-btn" class="btn-icon" aria-label="Закрити вікно підтвердження">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <p class="panel-subtitle">Ця дія видалить усі збережені транзакції та бюджетні ліміти з пам'яті браузера. Рекомендуємо попередньо зробити експорт у JSON або CSV.</p>
+      <div class="modal-footer">
+        <button type="button" id="cancel-clear-btn" class="btn btn-secondary">Скасувати</button>
+        <button type="button" id="confirm-clear-btn" class="btn btn-danger-outline">Так, видалити все</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toast-region" class="toast-region" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
